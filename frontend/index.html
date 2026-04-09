@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+
+    <!-- ICON CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
+
+    <style>
+        /* BASE BODY */
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            transition: background 0.5s ease-in-out;
+        }
+
+        /* DEFAULT GRADIENT */
+        body.default {
+            background: linear-gradient(-45deg, #6a11cb, #2575fc, #ff6a00, #ee0979);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* WEATHER BACKGROUNDS */
+        .hot {
+            background-image: url('https://images.unsplash.com/photo-1502082553048-f009c37129b9');
+        }
+
+        .cold {
+            background-image: url('https://images.unsplash.com/photo-1608889175123-8ee362201f81');
+        }
+
+        .rain {
+            background-image: url('https://images.unsplash.com/photo-1501696461415-6bd6660c6742');
+        }
+
+        .cloudy {
+            background-image: url('https://images.unsplash.com/photo-1501630834273-4b5604d2ee31');
+        }
+
+        .clear {
+            background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee');
+        }
+
+        /* GLASS CARD */
+        .container {
+            text-align: center;
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            width: 320px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* INPUT + BUTTON */
+        input {
+            padding: 10px;
+            width: 200px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #ff6a00;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #ff3d00;
+        }
+
+        /* TEXT */
+        .city {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .temp {
+            font-size: 50px;
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        .weather {
+            font-size: 22px;
+        }
+
+        /* ICON */
+        .wi {
+            font-size: 60px;
+            margin: 10px 0;
+            animation: float 2s ease-in-out infinite;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+        }
+
+        /* FLOAT ANIMATION */
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        /* WEATHER BACKGROUNDS */
+        .hot {
+            background-image: url('https://images.unsplash.com/photo-1502082553048-f009c37129b9');
+        }
+
+        .cold {
+            background-image: url('https://images.unsplash.com/photo-1608889175123-8ee362201f81');
+        }
+
+        .rain {
+            background-image: url('https://images.unsplash.com/photo-1501696461415-6bd6660c6742');
+        }
+
+        .cloudy {
+            background-image: url('https://images.unsplash.com/photo-1501630834273-4b5604d2ee31');
+        }
+
+        .clear {
+            background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee');
+        }
+
+        .mist {
+            background-image: url('https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227');
+        }
+    </style>
+</head>
+
+<body class="default">
+
+    <div class="container">
+        <h1>🌦️ Weather App</h1>
+
+        <input type="text" id="city" placeholder="Enter city">
+        <br>
+        <button onclick="getWeather()">Get Weather</button>
+
+        <h2 class="city" id="cityName"></h2>
+
+        <!-- ICON -->
+        <i id="icon" class="wi"></i>
+
+        <h1 class="temp" id="temp"></h1>
+        <p class="weather" id="weather"></p>
+    </div>
+
+    <script>
+
+        function setWeatherBackground(weather) {
+            const body = document.body;
+            body.className = "";
+
+            if (weather.includes("clear")) body.classList.add("clear");
+            else if (weather.includes("cloud")) body.classList.add("cloudy");
+            else if (weather.includes("rain")) body.classList.add("rain");
+            else if (weather.includes("snow")) body.classList.add("cold");
+            else body.classList.add("hot");
+        }
+
+        function setWeatherIcon(weather) {
+            const icon = document.getElementById("icon");
+
+            if (weather.includes("clear")) icon.className = "wi wi-day-sunny";
+            else if (weather.includes("cloud")) icon.className = "wi wi-cloudy";
+            else if (weather.includes("rain")) icon.className = "wi wi-rain";
+            else if (weather.includes("snow")) icon.className = "wi wi-snow";
+            else icon.className = "wi wi-hot";
+        }
+
+        async function getWeather() {
+            const city = document.getElementById("city").value;
+
+            try {
+                const res = await fetch(`http://localhost:5000/weather?city=${city}`);
+                const data = await res.json();
+
+                document.getElementById("cityName").innerText = data.city;
+                document.getElementById("temp").innerText = data.temp + "°C";
+                document.getElementById("weather").innerText = data.weather;
+
+                const weather = data.weather.toLowerCase();
+
+                setWeatherBackground(weather);
+                setWeatherIcon(weather);
+
+            } catch (err) {
+                alert("Error fetching data");
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
